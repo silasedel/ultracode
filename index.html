@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-build="e39b7834e299">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,12 +7,28 @@
 <title>DROPLINE</title>
 <meta name="claude:search" content="DROPLINE: first-person downhill mountain bike trick game with five levels (Japanese shrine forest, abandoned bobsled run, red rock canyon, slopestyle bike park, old European city), flips, spins, bike tricks, combos and best scores.">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="ui.css?v=635b5051">
+<meta name="theme-color" content="#0b0d0e">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <canvas id="view"></canvas>
 <div id="ui"></div>
-<script src="pack.js"></script>
-<script type="module" src="game.js"></script>
+<script src="pack.js?v=bbd6514e"></script>
+<script type="module" src="game.js?v=cbf51c4f"></script>
+<script>
+(() => { // offline version (tools/offline/sw.js): starts when the game is up. The whole game is stored only for the installed app, or with #offline in the address
+  if (!('serviceWorker' in navigator) || /[?&]dev/.test(location.search)) return; let ready = false, full = matchMedia('(display-mode: standalone)').matches || location.hash === '#offline', on = null, el = null, last = 0;
+  const say = s => { if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;font:600 13px system-ui;color:#fff;background:#000a;padding:5px 12px;border-radius:6px;pointer-events:none'; document.body.append(el); } el.textContent = s; };
+  const ask = () => { if (!on || !full || ready) return; navigator.storage?.persist?.(); last = Date.now(); on.postMessage({t: 'full'}); };
+  addEventListener('appinstalled', () => { full = true; ask(); });
+  addEventListener('online', ask);
+  navigator.serviceWorker.addEventListener('message', e => { const d = e.data?.dropline; if (!d) return; last = Date.now(); if ('p' in d) { if (d.p < 1) say(`Saving for offline ${Math.floor(d.p * 100)}%`); } else if (d.ready) { ready = true; if (!d.old) say('Ready to play offline'); setTimeout(() => { el?.remove(); el = null; }, 6000); } else if (el) say('Offline copy not finished'); });
+  const go = async () => { try { await navigator.serviceWorker.register('sw.js'); on = (await navigator.serviceWorker.ready).active; on.postMessage({t: 'seen', urls: [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map(r => r.name)]}); ask(); } catch { /* plays online only */ } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (on) { on = navigator.serviceWorker.controller; ready = false; ask(); } });
+  setInterval(() => { if (Date.now() - last > 25000) ask(); }, 10000); // Chrome stops a long job of a worker: it carries on where it was
+  addEventListener('load', () => setTimeout(() => requestIdleCallback(go, {timeout: 5000}), 5000));
+})();
+</script>
 </body>
 </html>

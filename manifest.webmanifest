@@ -1,0 +1,16 @@
+{
+  "name": "DROPLINE",
+  "short_name": "DROPLINE",
+  "description": "First-person downhill mountain bike trick game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b0d0e",
+  "theme_color": "#0b0d0e",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
